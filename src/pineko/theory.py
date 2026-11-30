@@ -297,6 +297,7 @@ class TheoryBuilder:
             theory card
         """
         # Before creating the operator card, check whether this grid is legal or not
+        evolve.check_grid_hash(grid)
         _check_for_scale_variations(tcard, grid)
 
         opcard_path = self.operator_cards_path / f"{name}.yaml"
@@ -382,6 +383,7 @@ class TheoryBuilder:
         tcard : dict
             theory card
         """
+        evolve.check_grid_hash(grid)
         paths = configs.configs["paths"]
         # activate logging
         self.activate_logging(

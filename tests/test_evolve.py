@@ -146,18 +146,20 @@ def test_set_fktable_metadata_hash_check(tmp_path):
     pineko.evolve.set_fktable_metadata(fk, {"id": 100})
     assert "grid_hash" not in fk.metadata
 
-    # No .txt file: stores grid metadata without error
+    # No .txt file: stores grid metadata without error and marks comes_from_online_grid=False
     fk = FakeFKTable()
     pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
     assert fk.metadata["grid_hash"] == expected_hash
+    assert fk.metadata["comes_from_online_grid"] == "False"
     assert fk.metadata["grid_name"] == "test.pineappl.lz4"
 
-    # Matching <name>.txt
+    # Matching <name>.txt flips comes_from_online_grid=True
     hash_file = tmp_path / "test.txt"
     hash_file.write_text(f"{expected_hash}  test.pineappl.lz4\n")
     pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
+    assert fk.metadata["comes_from_online_grid"] == "True"
 
-    # Mismatched <name>.txt raises ValueError
+    # Mismatched <name>.txt raises ValueError with guidance
     hash_file.write_text("badhash1234567890abcdef12345678\n")
-    with pytest.raises(ValueError, match="Grid hash mismatch"):
+    with pytest.raises(ValueError, match="theories_slim"):
         pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
