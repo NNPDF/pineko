@@ -137,7 +137,7 @@ class FakeFKTable:
 
 
 def test_set_fktable_metadata_hash_check(tmp_path):
-    grid_file = tmp_path / "test.pineappl.lz4"
+    grid_file = tmp_path / "ATLASDY2D8TEV-aMCfast_obs_0.pineappl.lz4"
     grid_file.write_bytes(b"sample grid content")
     expected_hash = hashlib.md5(b"sample grid content").hexdigest()
 
@@ -151,15 +151,19 @@ def test_set_fktable_metadata_hash_check(tmp_path):
     pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
     assert fk.metadata["grid_hash"] == expected_hash
     assert fk.metadata["comes_from_online_grid"] == "False"
-    assert fk.metadata["grid_name"] == "test.pineappl.lz4"
+    assert fk.metadata["grid_name"] == grid_file.name
 
-    # Matching <name>.txt flips comes_from_online_grid=True
-    hash_file = tmp_path / "test.txt"
-    hash_file.write_text(f"{expected_hash}  test.pineappl.lz4\n")
+    # Matching <name>.txt containing <name>-<hash>.pineappl.lz4 flips comes_from_online_grid=True
+    hash_file = tmp_path / "ATLASDY2D8TEV-aMCfast_obs_0.txt"
+    hash_file.write_text(f"ATLASDY2D8TEV-aMCfast_obs_0-{expected_hash}.pineappl.lz4\n")
     pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
     assert fk.metadata["comes_from_online_grid"] == "True"
 
-    # Mismatched <name>.txt raises ValueError with guidance
-    hash_file.write_text("badhash1234567890abcdef12345678\n")
+    # Mismatched <name>.txt raises ValueError in both metadata and write_operator_card_from_file
+    hash_file.write_text(
+        "ATLASDY2D8TEV-aMCfast_obs_0-00000000000000000000000000000000.pineappl.lz4\n"
+    )
     with pytest.raises(ValueError, match="theories_slim"):
         pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
+    with pytest.raises(ValueError, match="theories_slim"):
+        pineko.evolve.write_operator_card_from_file(grid_file, tmp_path / "op.yaml", {})

@@ -83,12 +83,11 @@ def check_grid_hash(grid_path):
     # Check that the grid's hash agrees with the stored hash (if present)
     stem = grid_path_obj.name.removesuffix(f".{parser.EXT}")
     txt_path = grid_path_obj.parent / f"{stem}.txt"
-    if not txt_path.is_file():
-        txt_path = grid_path_obj.parent / f"{grid_path_obj.name}.txt"
 
     comes_from_online_grid = False
     if txt_path.is_file():
-        stored_hash = txt_path.read_text().strip().split()[0]
+        content = txt_path.read_text().strip()
+        stored_hash = content.removesuffix(f".{parser.EXT}").rsplit("-", 1)[-1]
         if stored_hash != grid_hash:
             raise ValueError(
                 f"Grid hash mismatch for '{grid_path_obj.name}': "
@@ -229,6 +228,7 @@ def write_operator_card_from_file(
     # raise in python rather then rust
     if not pathlib.Path(pineappl_path).exists():
         raise FileNotFoundError(pineappl_path)
+    check_grid_hash(pineappl_path)
     pineappl_grid = pineappl.grid.Grid.read(pineappl_path)
     pineappl_grid.optimize()
     return write_operator_card(pineappl_grid, card_path, tcard, ipd, iil)

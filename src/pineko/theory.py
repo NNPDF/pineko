@@ -448,6 +448,7 @@ class TheoryBuilder:
         pdfs : list[str]
             list of PDF set for comparisons
         """
+        evolve.check_grid_hash(grid_path)
         # activate logging
         paths = configs.configs["paths"]
         comb_pdf_logs = "-".join(pdfs) if pdfs is not None else "nopdf"
