@@ -86,6 +86,7 @@ def check_grid_hash(grid_path):
 
     comes_from_online_grid = False
     if txt_path.is_file():
+        # Stored format is "<name>-<md5_hex>.<EXT>"; MD5 hex digests contain no "-"
         content = txt_path.read_text().strip()
         stored_hash = content.removesuffix(f".{parser.EXT}").rsplit("-", 1)[-1]
         if stored_hash != grid_hash:
