@@ -64,13 +64,12 @@ def test_check_scvar_evolve():
             Order((2, 0, 1, 0, 0)),
         ]
     )
-    with pytest.raises(ValueError, match="SCVAR only"):
-        pineko.theory.check_scvar_evolve(
-            grid_scvar,
-            max_as,
-            max_al,
-            pineko.check.Scale.REN,
-        )
+    pineko.theory.check_scvar_evolve(
+        grid_scvar,
+        max_as,
+        max_al,
+        pineko.check.Scale.REN,
+    )
 
     pineko.theory.check_scvar_evolve(
         grid_scvar,

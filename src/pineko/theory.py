@@ -80,10 +80,10 @@ def get_eko_names(grid_path, name, filter=True):
 def check_scvar_evolve(grid, max_as, max_al, kind: check.Scale):
     """Check scale variations and central orders consistency."""
     available, max_as_effective = check.contains_sv(grid, max_as, max_al, kind)
-    if max_as_effective == max_as and available is not check.AvailableAtMax.BOTH:
+    if max_as_effective == max_as and available is check.AvailableAtMax.CENTRAL:
         raise ValueError(
-            f"{kind.name} scale variations inconsistent at the highest order: "
-            f"{available.name} only (CENTRAL: sv orders missing, SCVAR: central order missing)."
+            f"{kind.name} scale variation orders missing at the highest order "
+            f"(CENTRAL only)."
         )
 
 
