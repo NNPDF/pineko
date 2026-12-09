@@ -18,7 +18,7 @@ PINEKO is available via
 pip install pineko
 ```
 
-### Development
+## Development
 
 If you want to install from source you can run
 ```bash
