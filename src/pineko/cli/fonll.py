@@ -79,7 +79,7 @@ def tcards(theoryid):
 @click.option(
     "--int-cores", default=1, show_default=True, help="number of integration cores"
 )
-def ekos(theoryid, datasets, overwrite, int_cores, ipd=4, iil=True):
+def ekos(theoryid, datasets, overwrite, int_cores, ipd=4, iil=True, invexp=True):
     """Command to generate numerical FONLL ekos.
 
     1. Create all the operator cards for the different flavor patches.
@@ -90,7 +90,7 @@ def ekos(theoryid, datasets, overwrite, int_cores, ipd=4, iil=True):
     for nf_id in range(7):
         theory.TheoryBuilder(
             f"{theoryid}0{nf_id}", datasets, overwrite=overwrite
-        ).opcards(ipd=ipd, iil=iil)
+        ).opcards(ipd=ipd, iil=iil, invexp=invexp)
 
     # Most of the time only these 3 patches are necessary
     for nf_id in ["00", "04", "05"]:

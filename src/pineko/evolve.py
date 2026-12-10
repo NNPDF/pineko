@@ -162,6 +162,7 @@ def write_operator_card_from_file(
     tcard: dict,
     ipd=4,
     iil=True,
+    invexp=True
 ):
     """Generate operator card for a grid.
 
@@ -196,7 +197,7 @@ def write_operator_card_from_file(
         raise FileNotFoundError(pineappl_path)
     pineappl_grid = pineappl.grid.Grid.read(pineappl_path)
     pineappl_grid.optimize()
-    return write_operator_card(pineappl_grid, card_path, tcard, ipd, iil)
+    return write_operator_card(pineappl_grid, card_path, tcard, ipd, iil, invexp)
 
 
 def dump_card(
@@ -238,6 +239,7 @@ def write_operator_card(
     tcard: dict,
     ipd,
     iil,
+    invexp
 ):
     """Generate operator card for this grid.
 
@@ -254,6 +256,8 @@ def write_operator_card(
         interpolation polynomial degree, taken from cli
     iil:
         interpolation is log, taken from cli
+    invexp:
+        expanded inversion method, taken from cli
 
     Returns
     -------
@@ -346,6 +350,9 @@ def write_operator_card(
         operators_card["configs"]["inversion_method"] = "exact"
     else:
         raise ValueError(f"Unknown or unsupported evolution method: '{tcard['ModEv']}'")
+
+    if invexp:
+        operators_card["configs"]["inversion_method"] = "expanded"
 
     # Get the types of convolutions required for this Grid
     convolutions = pineappl_grid.convolutions
