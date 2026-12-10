@@ -33,7 +33,7 @@ def inherit_grids(source_theory_id, target_theory_id, datasets, overwrite):
     "--ipd", default=4, show_default=True, help="interpolation polynomial degree"
 )
 @click.option("--iil", default=True, show_default=True, help="interpolation is log")
-@click.option("--invexp", default=False, show_default=True, help="expanded inversion method")
+@click.option("--invexp", default=True, show_default=True, help="expanded inversion method")
 def opcards(theory_id, datasets, overwrite, ipd, iil, invexp):
     """Write EKO card for all FK tables in all datasets."""
     theory.TheoryBuilder(theory_id, datasets, overwrite=overwrite).opcards(

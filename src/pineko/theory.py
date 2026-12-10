@@ -284,7 +284,7 @@ class TheoryBuilder:
                 f(name, grid, **kwargs)
             rich.print()
 
-    def opcard(self, name, grid, tcard, ipd=4, iil=True, invexp=False):
+    def opcard(self, name, grid, tcard, ipd=4, iil=True, invexp=True):
         """Write a single operator card.
 
         Parameters
@@ -313,7 +313,7 @@ class TheoryBuilder:
             invexp
         )
 
-    def opcards(self, ipd=4, iil=True, invexp=False):
+    def opcards(self, ipd=4, iil=True, invexp=True):
         """Write operator cards."""
         tcard = theory_card.load(self.theory_id)
         self.operator_cards_path.mkdir(exist_ok=True)

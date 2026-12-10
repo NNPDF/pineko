@@ -162,7 +162,7 @@ def write_operator_card_from_file(
     tcard: dict,
     ipd=4,
     iil=True,
-    invexp=False
+    invexp=True
 ):
     """Generate operator card for a grid.
 
