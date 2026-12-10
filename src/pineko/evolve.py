@@ -23,7 +23,7 @@ from eko.io.types import ScaleVariationsMethod
 from eko.matchings import Atlas, nf_default
 from eko.quantities import heavy_quarks
 
-from . import check, comparator, opcard_template, version
+from . import check, comparator, opcard_template, parser, version
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +68,39 @@ def construct_atlas(tcard):
     return atlas
 
 
+def check_grid_hash(grid_path):
+    """Compute the MD5 hash of ``grid_path`` and verify it against a stored ``.txt`` file.
+
+    Returns
+    -------
+    tuple[str, bool]
+        ``(grid_hash, comes_from_online_grid)`` where ``comes_from_online_grid`` is
+        ``True`` only if a matching ``.txt`` hash file was found.
+    """
+    grid_path_obj = pathlib.Path(grid_path).resolve()
+    grid_hash = hashlib.md5(grid_path_obj.read_bytes()).hexdigest()
+
+    # Check that the grid's hash agrees with the stored hash (if present)
+    stem = grid_path_obj.name.removesuffix(f".{parser.EXT}")
+    txt_path = grid_path_obj.parent / f"{stem}.txt"
+
+    comes_from_online_grid = False
+    if txt_path.is_file():
+        # Stored format is "<name>-<md5_hex>.<EXT>"; MD5 hex digests contain no "-"
+        content = txt_path.read_text().strip()
+        stored_hash = content.removesuffix(f".{parser.EXT}").rsplit("-", 1)[-1]
+        if stored_hash != grid_hash:
+            raise ValueError(
+                f"Grid hash mismatch for '{grid_path_obj.name}': "
+                f"computed {grid_hash}, but stored hash in '{txt_path.name}' is {stored_hash}. "
+                "Upload the grid to the theory server using the script in `theories_slim`, "
+                f"or remove '{txt_path.name}' to run with a local grid."
+            )
+        comes_from_online_grid = True
+
+    return grid_hash, comes_from_online_grid
+
+
 def set_fktable_metadata(fktable, theory_meta, grid_path=None):
     """Store the common FK metadata and, if available, grid provenance."""
     fktable.set_metadata("pineko_version", version.__version__)
@@ -76,8 +109,10 @@ def set_fktable_metadata(fktable, theory_meta, grid_path=None):
         return
 
     grid_path_obj = pathlib.Path(grid_path).resolve()
-    grid_hash = hashlib.md5(grid_path_obj.read_bytes()).hexdigest()
+    grid_hash, comes_from_online_grid = check_grid_hash(grid_path_obj)
+
     fktable.set_metadata("grid_hash", grid_hash)
+    fktable.set_metadata("comes_from_online_grid", str(comes_from_online_grid))
     fktable.set_metadata("grid_theory", grid_path_obj.parent.name)
     fktable.set_metadata("grid_name", grid_path_obj.name)
 
@@ -194,6 +229,7 @@ def write_operator_card_from_file(
     # raise in python rather then rust
     if not pathlib.Path(pineappl_path).exists():
         raise FileNotFoundError(pineappl_path)
+    check_grid_hash(pineappl_path)
     pineappl_grid = pineappl.grid.Grid.read(pineappl_path)
     pineappl_grid.optimize()
     return write_operator_card(pineappl_grid, card_path, tcard, ipd, iil)
