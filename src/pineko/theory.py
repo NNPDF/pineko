@@ -6,6 +6,7 @@ together with other theory ingredients (such as C-factors) are often
 commonly referred to as 'theory'.
 """
 
+import dataclasses
 import logging
 import time
 
@@ -82,6 +83,20 @@ def check_scvar_evolve(grid, max_as, max_al, kind: check.Scale):
     available, max_as_effective = check.contains_sv(grid, max_as, max_al, kind)
     if max_as < max_as_effective and available is not check.AvailableAtMax.BOTH:
         raise ValueError("No available central order or sv order.")
+
+
+@dataclasses.dataclass
+class TheoryCheckResult:
+    """Result of checking expected grids, EKOs, and FK tables per dataset."""
+
+    missing_grids: dict[str, list] = dataclasses.field(default_factory=dict)
+    missing_ekos: dict[str, list] = dataclasses.field(default_factory=dict)
+    missing_fks: dict[str, list] = dataclasses.field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        """Whether all checked files exist."""
+        return not (self.missing_grids or self.missing_ekos or self.missing_fks)
 
 
 class TheoryBuilder:
@@ -612,3 +627,44 @@ class TheoryBuilder:
         max_as = int(tcard["PTO"])
         rich.print(f"Computing renormalization scale variations for {name}")
         scale_variations.compute_ren_sv_grid(grid_path, max_as, flavors)
+
+    def check(self, check_ekos=True, check_fks=True):
+        """Check whether expected EKOs and FK tables exist for configured datasets.
+
+        Parameters
+        ----------
+        check_ekos : bool
+            Check whether required EKO files exist.
+        check_fks : bool
+            Check whether required FK table files exist.
+
+        Returns
+        -------
+        TheoryCheckResult
+            Missing grids, EKOs, and FK tables grouped by dataset.
+        """
+        result = TheoryCheckResult()
+        for ds in self.datasets:
+            grids = self.load_grids(ds)
+            missing_grids = []
+            missing_ekos = []
+            missing_fks = []
+            for name, grid_path in grids.items():
+                if not grid_path.exists():
+                    missing_grids.append(grid_path)
+                elif check_ekos:
+                    for ekoname in sorted(get_eko_names(grid_path, name)):
+                        eko_path = self.ekos_path() / f"{ekoname}.tar"
+                        if not eko_path.exists() and eko_path not in missing_ekos:
+                            missing_ekos.append(eko_path)
+                if check_fks:
+                    fk_path = self.fks_path / f"{name}.{parser.EXT}"
+                    if not fk_path.exists() and fk_path not in missing_fks:
+                        missing_fks.append(fk_path)
+            if missing_grids:
+                result.missing_grids[ds] = missing_grids
+            if missing_ekos:
+                result.missing_ekos[ds] = missing_ekos
+            if missing_fks:
+                result.missing_fks[ds] = missing_fks
+        return result

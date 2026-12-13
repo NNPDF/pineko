@@ -1,5 +1,8 @@
 """'theory' mode of CLI."""
 
+import sys
+
+import rich
 import rich_click as click
 
 from .. import theory
@@ -106,3 +109,31 @@ def fks(theory_id, datasets, pdfs, silent, clear_logs, overwrite):
 def ren_sv_grids(theory_id, datasets, flavors):
     """Construct new grids with renormalization scale variations included."""
     theory.TheoryBuilder(theory_id, datasets).construct_ren_sv_grids(flavors)
+
+
+@theory_.command("check")
+@click.argument("theory_id", type=click.INT)
+@click.argument("datasets", type=click.STRING, nargs=-1)
+@click.option("--ekos", "check_ekos", is_flag=True, help="Only check EKO files")
+@click.option("--fks", "check_fks", is_flag=True, help="Only check FK table files")
+def check_cmd(theory_id, datasets, check_ekos, check_fks):
+    """Check whether EKOs and FK tables exist for all datasets."""
+    if not check_ekos and not check_fks:
+        check_ekos = True
+        check_fks = True
+    res = theory.TheoryBuilder(theory_id, datasets).check(
+        check_ekos=check_ekos, check_fks=check_fks
+    )
+    if res.ok:
+        rich.print("[green]Success:[/] All requested files exist.")
+        return
+    for label, missing_map in (
+        ("grids", res.missing_grids),
+        ("EKOs", res.missing_ekos),
+        ("FK tables", res.missing_fks),
+    ):
+        for ds, paths in missing_map.items():
+            rich.print(f"[red]Missing {label}[/] for {ds}:")
+            for p in paths:
+                rich.print(f"  - {p}")
+    sys.exit(1)
