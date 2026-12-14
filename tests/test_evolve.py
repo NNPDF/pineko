@@ -1,3 +1,5 @@
+import hashlib
+
 import numpy as np
 import pineappl
 import pytest
@@ -124,3 +126,44 @@ def test_write_operator_card_evolution_methods(tmp_path, base_tcard):
     )
     assert len(xgrid) == 50
     assert len(q2grid) == 1
+
+
+class FakeFKTable:
+    def __init__(self):
+        self.metadata = {}
+
+    def set_metadata(self, key, value):
+        self.metadata[key] = value
+
+
+def test_set_fktable_metadata_hash_check(tmp_path):
+    grid_file = tmp_path / "ATLASDY2D8TEV-aMCfast_obs_0.pineappl.lz4"
+    grid_file.write_bytes(b"sample grid content")
+    expected_hash = hashlib.md5(b"sample grid content").hexdigest()
+
+    # No grid_path: skips hash metadata
+    fk = FakeFKTable()
+    pineko.evolve.set_fktable_metadata(fk, {"id": 100})
+    assert "grid_hash" not in fk.metadata
+
+    # No .txt file: stores grid metadata without error and marks comes_from_online_grid=False
+    fk = FakeFKTable()
+    pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
+    assert fk.metadata["grid_hash"] == expected_hash
+    assert fk.metadata["comes_from_online_grid"] == "False"
+    assert fk.metadata["grid_name"] == grid_file.name
+
+    # Matching <name>.txt containing <name>-<hash>.pineappl.lz4 flips comes_from_online_grid=True
+    hash_file = tmp_path / "ATLASDY2D8TEV-aMCfast_obs_0.txt"
+    hash_file.write_text(f"ATLASDY2D8TEV-aMCfast_obs_0-{expected_hash}.pineappl.lz4\n")
+    pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
+    assert fk.metadata["comes_from_online_grid"] == "True"
+
+    # Mismatched <name>.txt raises ValueError in both metadata and write_operator_card_from_file
+    hash_file.write_text(
+        "ATLASDY2D8TEV-aMCfast_obs_0-00000000000000000000000000000000.pineappl.lz4\n"
+    )
+    with pytest.raises(ValueError, match="theories_slim"):
+        pineko.evolve.set_fktable_metadata(fk, {"id": 100}, grid_path=grid_file)
+    with pytest.raises(ValueError, match="theories_slim"):
+        pineko.evolve.write_operator_card_from_file(grid_file, tmp_path / "op.yaml", {})

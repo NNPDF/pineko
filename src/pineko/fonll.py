@@ -329,7 +329,11 @@ def produce_combined_fk(
         f"{idx:02d}-{fk.metadata['grid_hash']}"
         for idx, fk in enumerate(fk_dict.values())
     )
+    comes_from_online = all(
+        fk.metadata.get("comes_from_online_grid") == "True" for fk in fk_dict.values()
+    )
     combined_fk.set_metadata("grid_hash", grid_hash)
+    combined_fk.set_metadata("comes_from_online_grid", str(comes_from_online))
     combined_fk.set_metadata("grid_theory", str(theoryid))
     # save final FONLL fktable
     fk_folder = Path(configs.configs["paths"]["fktables"]) / str(theoryid)
