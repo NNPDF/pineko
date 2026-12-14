@@ -83,3 +83,56 @@ def test_update_fk_theorycard(tmp_path):
     # check it actually worked
     new_tc = json.loads(fg.metadata["theory"])
     assert new_tc["PTO"] == base_tc["PTO"]
+
+
+def test_produce_combined_fk_comes_from_online_grid(tmp_path, monkeypatch):
+    tcards = tmp_path / "theory_cards"
+    fks_dir = tmp_path / "fktables"
+    tcards.mkdir()
+    fks_dir.mkdir()
+    tc = copy.deepcopy(default_card) | {"ID": 400}
+    (tcards / "400.yaml").write_text(json.dumps(tc))
+    monkeypatch.setitem(
+        pineko.configs.configs,
+        "paths",
+        {"theory_cards": tcards, "fktables": fks_dir},
+    )
+    monkeypatch.setattr(
+        pineko.fonll.FONLLInfo, "theorycard_no_fns_pto", property(lambda self: tc)
+    )
+    monkeypatch.setattr(
+        pineko.fonll.FONLLInfo, "dataset_name", property(lambda self: "ds.pineappl.lz4")
+    )
+
+    class CombinedFake(FakeGrid):
+        def __init__(self, metadata):
+            self.kv = dict(metadata)
+
+        def write_lz4(self, path):
+            pass
+
+    for online_flags, expected in [
+        (["True", "True"], "True"),
+        (["True", "False"], "False"),
+    ]:
+        fks = {
+            f"k{i}": CombinedFake(
+                {
+                    "theory": json.dumps(tc),
+                    "grid_hash": f"h{i}",
+                    "comes_from_online_grid": flag,
+                }
+            )
+            for i, flag in enumerate(online_flags)
+        }
+        monkeypatch.setattr(
+            pineko.fonll.FONLLInfo, "fks", property(lambda self, f=fks: f)
+        )
+        combined = fks["k0"]
+        monkeypatch.setattr(
+            pineko.fonll, "combine", lambda d, dampings=None, c=combined: c
+        )
+        pineko.fonll.produce_combined_fk(
+            "a", "b", "c", "d", None, None, None, 400, damp=(-1, 0, 0)
+        )
+        assert combined.metadata["comes_from_online_grid"] == expected
