@@ -218,6 +218,31 @@ def test_theorycard_no_fns_pto_incompatible(monkeypatch):
     assert "Q0" in err_msg
     assert "ModEv" in err_msg
 
+    # Missing required key in a subsequent card fails with KeyError
+    card_missing = copy.deepcopy(default_card)
+    card_missing.pop("Q0")
+    monkeypatch.setattr(
+        pineko.fonll.FONLLInfo,
+        "fks",
+        property(
+            lambda self: {
+                "ffns3": grid1,
+                "ffn03": FakeGrid(metadata={"theory": json.dumps(card_missing)}),
+            }
+        ),
+    )
+    with pytest.raises(KeyError, match="Q0"):
+        _ = fonll_info.theorycard_no_fns_pto
+
+
+def test_fonll_info_mismatched_dataset_names_raises():
+    """Test that FONLLInfo.dataset_name raises ValueError when FK names differ."""
+    info = pineko.fonll.FONLLInfo(
+        "ds_a.pineappl.lz4", "ds_b.pineappl.lz4", None, None, None, None, None
+    )
+    with pytest.raises(ValueError, match="Not all FK tables share the same name"):
+        _ = info.dataset_name
+
 
 def test_theorycard_no_fns_pto_single_card(monkeypatch):
     """Test that a single theory card returns without comparison errors."""
@@ -243,4 +268,3 @@ def test_json_theory_read():
     raw_str = "{'Q0': 1.65, 'PTO': 1, 'EScale': True}"
     expected = {"Q0": 1.65, "PTO": 1, "EScale": True}
     assert pineko.fonll._json_theory_read(raw_str) == expected
->>>>>>> 785a8aa (test(fonll): add unit tests for theory card compatibility and #232)
