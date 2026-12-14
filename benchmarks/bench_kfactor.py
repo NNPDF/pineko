@@ -1,6 +1,6 @@
-from neopdf.pdf import PDF as lhapdf
 import numpy as np
 import pineappl
+from neopdf.pdf import PDF as lhapdf
 
 from pineko import configs, kfactor
 
