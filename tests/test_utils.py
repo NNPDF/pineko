@@ -1,6 +1,25 @@
 import pytest
 
-from pineko import utils
+from pineko import configs, utils
+
+
+def test_nnpdf_enabled():
+    """Test _nnpdf_enabled check with various config structures."""
+    # When configs is None, returns True by default
+    assert utils._nnpdf_enabled(None) is True
+    # When configs empty dict, generic options not present, returns False
+    assert utils._nnpdf_enabled({}) is False
+    # When explicit True
+    assert utils._nnpdf_enabled({configs.GENERIC_OPTIONS: {"nnpdf": True}}) is True
+    # When explicit False
+    assert utils._nnpdf_enabled({configs.GENERIC_OPTIONS: {"nnpdf": False}}) is False
+
+
+def test_read_grids_from_nnpdf_disabled():
+    """Test read_grids_from_nnpdf returns None when nnpdf is disabled in configs."""
+    cfg = {configs.GENERIC_OPTIONS: {"nnpdf": False}}
+    assert utils.read_grids_from_nnpdf("SOME_DATASET", configs=cfg) is None
+    assert utils.load_nnpdf_theory(53, configs=cfg) is None
 
 
 @pytest.mark.parametrize(
