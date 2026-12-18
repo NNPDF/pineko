@@ -22,7 +22,6 @@ def test_read_grids_from_nnpdf_disabled():
     assert utils.load_nnpdf_theory(53, configs=cfg) is None
 
 
-@pytest.mark.skipif(not NNPDF_AVAILABLE, reason="nnpdf_data is not installed")
 @pytest.mark.parametrize(
     "dsname", ["HERA_NC_318GEV_EAVG_CHARM-SIGMARED", "ATLAS_DY_7TEV_46FB_CC"]
 )
