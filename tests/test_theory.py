@@ -134,7 +134,12 @@ def test_prepare_path_stale_symlink(builder):
     with pytest.raises(FileExistsError):
         FakeSymlinkPath("stale.txt", is_symlink=True, exists=False).symlink_to("target")
 
-    # prepare_path clears the stale symlink
+    # With overwrite=False, broken symlinks are skipped (not unlinked)
+    assert builder.prepare_path(fake, "test") is False
+    assert fake.unlinked is False
+
+    # With overwrite=True, prepare_path clears the stale symlink
+    builder.overwrite = True
     assert builder.prepare_path(fake, "test") is True
     assert fake.unlinked is True
     # Now symlink_to succeeds
@@ -189,7 +194,7 @@ def test_inherit_grid_stale_symlink(builder, tmp_path):
     grid = tmp_path / "source" / "test.pineappl.lz4"
     dest = FakeSymlinkPath("test.pineappl.lz4", is_symlink=True, exists=False)
     other = FakeDirectory({"test.pineappl.lz4": dest})
-    builder.overwrite = False
+    builder.overwrite = True
 
     builder.inherit_grid("test", grid, other)
 
@@ -277,7 +282,7 @@ def test_inherit_eko_stale_symlink(builder, tmp_path):
     grid = tmp_path / "source" / "test.pineappl.lz4"
     dest = FakeSymlinkPath("test.tar", is_symlink=True, exists=False)
     other = FakeDirectory({"test.tar": dest})
-    builder.overwrite = False
+    builder.overwrite = True
 
     with patch("pineko.theory.get_eko_names", return_value=["test"]):
         builder.inherit_eko("test", grid, other)

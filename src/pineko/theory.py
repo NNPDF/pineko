@@ -200,6 +200,9 @@ class TheoryBuilder:
             True if creation should proceed, False if existing path should be skipped
         """
         if path.is_symlink() and not path.exists():
+            if not self.overwrite:
+                rich.print(f"Skipping broken symlink {item} {path}")
+                return False
             rich.print(f"[yellow]Warning:[/] Overwriting stale symlink {path}")
             path.unlink()
             return True
