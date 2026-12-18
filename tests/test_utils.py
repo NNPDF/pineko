@@ -2,13 +2,6 @@ import pytest
 
 from pineko import configs, utils
 
-try:
-    import nnpdf_data  # noqa: F401
-
-    NNPDF_AVAILABLE = True
-except ImportError:
-    NNPDF_AVAILABLE = False
-
 
 def test_nnpdf_enabled():
     """Test _nnpdf_enabled check with various config structures."""
