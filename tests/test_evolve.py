@@ -95,6 +95,12 @@ def test_write_operator_card_evolution_methods(tmp_path, base_tcard):
     ):
         pineko.evolve.write_operator_card(pine, card_path, tcard_exa_no_iter, 4, True)
 
+    tcard_exa_no_iter["IterEv"] = None
+    with pytest.raises(
+        ValueError, match="EXA used but IterEv not found in the theory card"
+    ):
+        pineko.evolve.write_operator_card(pine, card_path, tcard_exa_no_iter, 4, True)
+
     # EXA with IterEv
     tcard_exa = base_tcard.copy()
     tcard_exa["ModEv"] = "EXA"
@@ -117,15 +123,16 @@ def test_write_operator_card_evolution_methods(tmp_path, base_tcard):
             pine, card_path, tcard_trn_multi_iter, 4, True
         )
 
-    # TRN with IterEv == 1 succeeds
-    tcard_trn_valid = base_tcard.copy()
-    tcard_trn_valid["ModEv"] = "TRN"
-    tcard_trn_valid["IterEv"] = 1
-    xgrid, q2grid = pineko.evolve.write_operator_card(
-        pine, card_path, tcard_trn_valid, 4, True
-    )
-    assert len(xgrid) == 50
-    assert len(q2grid) == 1
+    # TRN with IterEv == 1, or empty as set by nnpdf_data, succeeds
+    for iterations in (1, None):
+        tcard_trn_valid = base_tcard.copy()
+        tcard_trn_valid["ModEv"] = "TRN"
+        tcard_trn_valid["IterEv"] = iterations
+        xgrid, q2grid = pineko.evolve.write_operator_card(
+            pine, card_path, tcard_trn_valid, 4, True
+        )
+        assert len(xgrid) == 50
+        assert len(q2grid) == 1
 
 
 class FakeFKTable:

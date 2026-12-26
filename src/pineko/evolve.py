@@ -363,11 +363,12 @@ def write_operator_card(
     # Choose the evolution method according to the theory if the key is included
     if "ModEv" not in tcard:
         raise ValueError("Evolution method not set in theory card")
-    if "IterEv" not in tcard and tcard["ModEv"] == "EXA":
+    # nnpdf_data sets missing keys to None
+    if tcard.get("IterEv") is None and tcard["ModEv"] == "EXA":
         raise ValueError("EXA used but IterEv not found in the theory card")
 
     if tcard["ModEv"] == "TRN":
-        if tcard.get("IterEv", 1) > 1:
+        if (tcard.get("IterEv") or 1) > 1:
             raise ValueError(
                 f"Truncated evolution method does not support number of iterations > 1, but IterEv={tcard['IterEv']} was specified in theory card"
             )
