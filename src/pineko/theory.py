@@ -239,7 +239,9 @@ class TheoryBuilder:
                 # Check the operator card of the parent
                 parent_card = self.load_operator_card(name)
                 child_card = self.__class__(other.name, []).load_operator_card(name)
-                assert parent_card == child_card
+                assert parent_card == child_card, (
+                    f"The operator cards of {name} differ, so the EKO can not be inherited"
+                )
 
             eko_path = self.ekos_path() / f"{name}.tar"
             new = other / f"{name}.tar"

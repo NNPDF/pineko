@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/NNPDF/pineko/compare/v0.6.0...HEAD)
 
+### Added
+- Add the option `--careful` to `pineko theory inherit-ekos`, to inherit only if the operator cards agree
+
 ### Fixed
+- Accept an empty `IterEv`, as written by `nnpdf_data`, for truncated evolution
 - For `Q0 < mc` with intrinsic charm, FK tables are now optimized with `Nf4Ind` instead of `Nf4Sym`, so they keep the V15 (c-) channel. ([#259](https://github.com/NNPDF/pineko/pull/259))
 
 ### Changed

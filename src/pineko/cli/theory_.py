@@ -66,10 +66,15 @@ def ekos(theory_id, datasets, silent, clear_logs, overwrite, int_cores):
 @click.argument("target_theory_id", type=click.INT)
 @click.argument("datasets", type=click.STRING, nargs=-1)
 @click.option("--overwrite", is_flag=True, help="Allow files to be overwritten")
-def inherit_ekos(source_theory_id, target_theory_id, datasets, overwrite):
+@click.option(
+    "--careful",
+    is_flag=True,
+    help="Check that the operator cards of both theories agree before inheriting",
+)
+def inherit_ekos(source_theory_id, target_theory_id, datasets, overwrite, careful):
     """Inherit ekos from one theory to another."""
     theory.TheoryBuilder(source_theory_id, datasets, overwrite=overwrite).inherit_ekos(
-        target_theory_id
+        target_theory_id, careful=careful
     )
 
 
