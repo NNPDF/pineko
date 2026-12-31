@@ -90,7 +90,7 @@ def ekos(theoryid, datasets, overwrite, int_cores, ipd=4, iil=True, invexp=True)
     for nf_id in range(7):
         theory.TheoryBuilder(
             f"{theoryid}0{nf_id}", datasets, overwrite=overwrite
-        ).opcards(ipd=ipd, iil=iil, invexp=invexp)
+        ).opcards(ipd=ipd, iil=iil, invexp=invexp, int_cores=int_cores)
 
     # Most of the time only these 3 patches are necessary
     for nf_id in ["00", "04", "05"]:
