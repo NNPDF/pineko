@@ -162,8 +162,7 @@ def write_operator_card_from_file(
     tcard: dict,
     ipd=4,
     iil=True,
-    invexp=True,
-    int_cores=1
+    invexp=True
 ):
     """Generate operator card for a grid.
 
@@ -198,7 +197,7 @@ def write_operator_card_from_file(
         raise FileNotFoundError(pineappl_path)
     pineappl_grid = pineappl.grid.Grid.read(pineappl_path)
     pineappl_grid.optimize()
-    return write_operator_card(pineappl_grid, card_path, tcard, ipd, iil, invexp, int_cores)
+    return write_operator_card(pineappl_grid, card_path, tcard, ipd, iil, invexp)
 
 
 def dump_card(
@@ -240,8 +239,7 @@ def write_operator_card(
     tcard: dict,
     ipd,
     iil,
-    invexp,
-    int_cores
+    invexp
 ):
     """Generate operator card for this grid.
 
@@ -295,7 +293,7 @@ def write_operator_card(
     # setting the parameters from the cli
     operators_card["configs"]["interpolation_polynomial_degree"] = ipd
     operators_card["configs"]["interpolation_is_log"] = iil
-    operators_card["configs"]["n_integration_cores"] = int_cores
+    operators_card["configs"]["n_integration_cores"] = 1
     if opcard_template.CONSTANTS["init"] is not None and opcard_template.CONSTANTS[
         "init"
     ] != (
